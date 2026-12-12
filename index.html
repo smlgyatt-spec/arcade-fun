@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sunset Strip Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --walnut-dark: #23130c;
+      --walnut-mid: #422416;
+      --walnut-grain: #5c3320;
+      --metal-light: #d6d3d1;
+      --metal-mid: #a8a29e;
+      --metal-dark: #57534e;
+      --crt-bg: #0c0e14;
+      --amber: #f59e0b;
+      --coral: #f43f5e;
+      --mint: #10b981;
+      --sky: #38bdf8;
+      --btn-red: #dc2626;
+      --btn-red-shadow: #7f1d1d;
+      --btn-yellow: #eab308;
+      --btn-yellow-shadow: #854d0e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #161210;
+      background-image:
+        radial-gradient(circle at 50% 12%, rgba(245, 158, 11, 0.14), transparent 58%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 28px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      color: #f5f5f4;
+      overflow-x: hidden;
+    }
+
+    .cabinet {
+      width: 100%;
+      max-width: 760px;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 3px, transparent 3px, transparent 14px),
+        linear-gradient(180deg, var(--walnut-mid) 0%, var(--walnut-dark) 100%);
+      border-radius: 26px 26px 16px 16px;
+      padding: 18px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.82),
+        inset 0 2px 4px rgba(255, 255, 255, 0.16),
+        0 0 0 4px #170c07,
+        0 0 0 8px var(--walnut-grain);
+      position: relative;
+    }
+
+    .marquee {
+      background: linear-gradient(135deg, #ea580c 0%, #e11d48 52%, #6d28d9 100%);
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+      border: 4px solid var(--metal-light);
+      box-shadow:
+        0 5px 0 var(--metal-dark),
+        0 10px 24px rgba(225, 29, 72, 0.32),
+        inset 0 0 22px rgba(255, 255, 255, 0.28);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .marquee::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      pointer-events: none;
+    }
+
+    .marquee h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.95rem, 3.1vw, 1.5rem);
+      color: #fffbeb;
+      text-shadow: 3px 3px 0 #3b0764, -1px -1px 0 #f59e0b;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .marquee-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      color: #fef3c7;
+    }
+
+    .bezel-housing {
+      background: #1c1917;
+      border-radius: 20px;
+      padding: 14px;
+      border: 3px solid #44403c;
+      box-shadow:
+        inset 0 8px 22px rgba(0, 0, 0, 0.88),
+        0 2px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .hud-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #0f0e11;
+      border: 1px solid #292524;
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.56rem, 1.8vw, 0.7rem);
+    }
+
+    .hud-item span {
+      color: var(--amber);
+    }
+
+    .crt-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 440px;
+      background: radial-gradient(circle at center, #161b26 0%, #090b10 100%);
+      border-radius: 24px / 20px;
+      overflow: hidden;
+      border: 5px solid #0c0a09;
+      box-shadow:
+        inset 0 0 45px rgba(0, 0, 0, 0.92),
+        0 0 22px rgba(56, 189, 248, 0.1);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.03)
+      );
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .crt-vignette {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.78);
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .lobby-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(9, 11, 16, 0.88);
+      backdrop-filter: blur(2px);
+      text-align: center;
+      transition: opacity 0.22s ease;
+    }
+
+    .lobby-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lobby-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+      color: var(--amber);
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .lobby-desc {
+      font-size: 0.85rem;
+      color: #d6d3d1;
+      max-width: 430px;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .game-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 11px;
+      width: 100%;
+      max-width: 560px;
+      margin-bottom: 16px;
+    }
+
+    .game-card {
+      background: rgba(28, 25, 23, 0.92);
+      border: 2px solid #44403c;
+      border-radius: 12px;
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .game-card:hover, .game-card.selected {
+      transform: translateY(-2px);
+      border-color: var(--amber);
+      background: rgba(41, 37, 36, 0.98);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.22);
+    }
+
+    .card-icon {
+      font-size: 1.55rem;
+    }
+
+    .card-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+      color: #fafaf9;
+      line-height: 1.35;
+    }
+
+    .card-best {
+      font-size: 0.74rem;
+      color: #a8a29e;
+      font-weight: 700;
+    }
+
+    .controls-hint {
+      font-size: 0.76rem;
+      color: #a8a29e;
+      letter-spacing: 0.4px;
+    }
+
+    .control-deck {
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.16) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 100%);
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 3px solid var(--metal-dark);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.8),
+        0 8px 18px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #1c1917;
+    }
+
+    .dpad-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arcade-btn {
+      border: none;
+      border-radius: 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.64rem;
+      cursor: pointer;
+      padding: 13px 14px;
+      color: #fff;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    .arcade-btn:active, .arcade-btn.pressed {
+      transform: translateY(4px);
+    }
+
+    .btn-dir {
+      background: #292524;
+      box-shadow: 0 5px 0 #0c0a09, 0 7px 10px rgba(0, 0, 0, 0.25);
+      padding: 13px 15px;
+      font-size: 0.82rem;
+    }
+
+    .btn-dir:active, .btn-dir.pressed {
+      box-shadow: 0 1px 0 #0c0a09;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-fire {
+      background: var(--btn-red);
+      box-shadow: 0 5px 0 var(--btn-red-shadow), 0 8px 14px rgba(220, 38, 38, 0.35);
+      border-radius: 999px;
+      padding: 15px 20px;
+    }
+
+    .btn-fire:active, .btn-fire.pressed {
+      box-shadow: 0 1px 0 var(--btn-red-shadow);
+    }
+
+    .btn-lobby {
+      background: var(--btn-yellow);
+      color: #271a04;
+      box-shadow: 0 5px 0 var(--btn-yellow-shadow), 0 8px 14px rgba(234, 179, 8, 0.3);
+    }
+
+    .btn-lobby:active {
+      box-shadow: 0 1px 0 var(--btn-yellow-shadow);
+    }
+
+    .cabinet-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: #d6d3d1;
+      padding: 0 6px;
+    }
+
+    .coin-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #140c08;
+      border: 2px solid #5c3320;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.56rem;
+      color: #f87171;
+    }
+
+    .coin-slit {
+      width: 4px;
+      height: 14px;
+      background: #000;
+      border: 1px solid #7f1d1d;
+      border-radius: 2px;
+    }
+
+    @media (max-width: 620px) {
+      .cabinet {
+        padding: 12px;
+        border-radius: 18px;
+      }
+      .game-cards {
+        grid-template-columns: 1fr;
+        max-width: 280px;
+      }
+      .game-card {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 11px 14px;
+      }
+      .control-deck {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="cabinet">
+    <header class="marquee">
+      <h1>SUNSET STRIP ARCADE</h1>
+      <div class="marquee-sub">25&cent; PLAY &bull; WALNUT &amp; STEEL CABINET</div>
+    </header>
+
+    <section class="bezel-housing">
+      <div class="hud-strip">
+        <div class="hud-item">GAME: <span id="hudGame">LOBBY</span></div>
+        <div class="hud-item">SCORE: <span id="hudScore">0000</span></div>
+        <div class="hud-item">BEST: <span id="hudBest">0000</span></div>
+        <div class="hud-item">MULT: <span id="hudMult">1X</span></div>
+      </div>
+
+      <div class="crt-screen">
+        <canvas id="arcadeCanvas"></canvas>
+        <div class="scanlines"></div>
+        <div class="crt-vignette"></div>
+
+        <div class="lobby-overlay" id="lobbyOverlay">
+          <div class="lobby-title">SELECT CARTRIDGE</div>
+          <p class="lobby-desc">Choose an arcade title below and press Start or Fire to drop in.</p>
+
+          <div class="game-cards" id="gameCardsGrid">
+            <button type="button" class="game-card selected" data-game="starblaster">
+              <span class="card-icon">&#128640;</span>
+              <span class="card-name">STAR BLASTER</span>
+              <span class="card-best" id="best-starblaster">HI: 0</span>
+            </button>
+
+            <button type="button" class="game-card" data-game="brickbreaker">
+              <span class="card-icon">&#129521;</span>
+              <span class="card-name">BRICK BUSTER</span>
+              <span class="card-best" id="best-brickbreaker">HI: 0</span>
+            </button>
+
+            <button type="button" class="game-card" data-game="neonsnake">
+              <span class="card-icon">&#128013;</span>
+              <span class="card-name">NEON VIPER</span>
+              <span class="card-best" id="best-neonsnake">HI: 0</span>
+            </button>
+          </div>
+
+          <div class="controls-hint">
+            Arrows / WASD to Move &bull; Space / Red Button to Fire or Start
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-deck">
+      <div class="dpad-group">
+        <button type="button" class="arcade-btn btn-dir" id="btnLeft" aria-label="Left">&#9664;</button>
+        <button type="button" class="arcade-btn btn-dir" id="btnUp" aria-label="Up">&#9650;</button>
+        <button type="button" class="arcade-btn btn-dir" id="btnDown" aria-label="Down">&#9660;</button>
+        <button type="button" class="arcade-btn btn-dir" id="btnRight" aria-label="Right">&#9654;</button>
+      </div>
+
+      <div class="action-group">
+        <button type="button" class="arcade-btn btn-fire" id="btnAction">FIRE / START</button>
+        <button type="button" class="arcade-btn btn-lobby" id="btnLobby">LOBBY</button>
+      </div>
+    </section>
+
+    <footer class="cabinet-footer">
+      <div class="coin-slot">
+        <span class="coin-slit"></span>
+        <span>INSERT COIN &bull; FREE PLAY</span>
+      </div>
+      <div id="soundToggle" style="cursor:pointer; font-weight:700;">AUDIO: ON &#128266;</div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('arcadeCanvas');
+      const ctx = canvas.getContext('2d');
+      const lobbyOverlay = document.getElementById('lobbyOverlay');
+      const gameCardsGrid = document.getElementById('gameCardsGrid');
+      const hudGame = document.getElementById('hudGame');
+      const hudScore = document.getElementById('hudScore');
+      const hudBest = document.getElementById('hudBest');
+      const hudMult = document.getElementById('hudMult');
+      const soundToggle = document.getElementById('soundToggle');
+
+      let audioEnabled = true;
+      let audioCtx = null;
+
+      function playTone(freq, type, duration, vol) {
+        if (!audioEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      soundToggle.addEventListener('click', function () {
+        audioEnabled = !audioEnabled;
+        soundToggle.innerHTML = audioEnabled ? 'AUDIO: ON &#128266;' : 'AUDIO: OFF &#128263;';
+        if (audioEnabled) playTone(520, 'triangle', 0.1, 0.08);
+      });
+
+      const highScores = {
+        starblaster: Number(localStorage.getItem('arcade_hi_starblaster') || 0),
+        brickbreaker: Number(localStorage.getItem('arcade_hi_brickbreaker') || 0),
+        neonsnake: Number(localStorage.getItem('arcade_hi_neonsnake') || 0)
+      };
+
+      let scoreMultiplier = 1;
+      let activePowerup = null;
+      let powerupTimer = 0;
+
+      function refreshBestLabels() {
+        Object.keys(highScores).forEach(function (key) {
+          const el = document.getElementById('best-' + key);
+          if (el) el.textContent = 'HI: ' + highScores[key];
+        });
+      }
+
+      function recordScore(gameId, score) {
+        hudScore.textContent = String(score).padStart(4, '0');
+        if (score > (highScores[gameId] || 0)) {
+          highScores[gameId] = score;
+          try {
+            localStorage.setItem('arcade_hi_' + gameId, String(score));
+          } catch (e) {}
+          refreshBestLabels();
+        }
+        hudBest.textContent = String(highScores[gameId] || 0).padStart(4, '0');
+      }
+
+      function addScore(points) {
+        if (!activeGameId || !registeredGames[activeGameId]) return 0;
+        const game = registeredGames[activeGameId];
+        if (!game.state || game.state.over) return 0;
+        const delta = Math.round(points * scoreMultiplier);
+        game.state.score = (game.state.score || 0) + delta;
+        recordScore(activeGameId, game.state.score);
+        return game.state.score;
+      }
+
+      function setMultiplier(mult) {
+        scoreMultiplier = Math.max(1, Number(mult) || 1);
+        hudMult.textContent = scoreMultiplier + 'X';
+      }
+
+      function triggerPowerup(type, duration) {
+        activePowerup = type || 'RAPID';
+        powerupTimer = duration || 6;
+        playTone(720, 'triangle', 0.16, 0.09);
+      }
+
+      const input = {
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+        action: false
+      };
+
+      const registeredGames = {};
+      const frameListeners = [];
+      let activeGameId = null;
+      let selectedLobbyId = 'starblaster';
+      let lastTime = 0;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.floor(rect.width));
+        canvas.height = Math.max(240, Math.floor(rect.height));
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      registeredGames.starblaster = {
+        title: 'STAR BLASTER',
+        state: null,
+        init: function () {
+          setMultiplier(1);
+          activePowerup = null;
+          powerupTimer = 0;
+          this.state = {
+            score: 0,
+            over: false,
+            playerX: canvas.width / 2,
+            bullets: [],
+            enemies: [],
+            stars: Array.from({ length: 42 }, function () {
+              return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                s: 1 + Math.random() * 2,
+                v: 45 + Math.random() * 90
+              };
+            }),
+            spawnTimer: 0,
+            cooldown: 0
+          };
+          recordScore('starblaster', 0);
+        },
+        action: function () {
+          if (this.state.over) {
+            this.init();
+            playTone(440, 'triangle', 0.15, 0.1);
+            return;
+          }
+          if (this.state.cooldown <= 0) {
+            if (activePowerup === 'SPREAD') {
+              this.state.bullets.push({ x: this.state.playerX - 10, y: canvas.height - 42, vx: -55 });
+              this.state.bullets.push({ x: this.state.playerX, y: canvas.height - 46, vx: 0 });
+              this.state.bullets.push({ x: this.state.playerX + 10, y: canvas.height - 42, vx: 55 });
+            } else {
+              this.state.bullets.push({ x: this.state.playerX, y: canvas.height - 44, vx: 0 });
+            }
+            this.state.cooldown = activePowerup === 'RAPID' ? 0.1 : 0.22;
+            playTone(760, 'square', 0.08, 0.06);
+          }
+        },
+        update: function (dt) {
+          const st = this.state;
+          st.stars.forEach(function (star) {
+            star.y += star.v * dt;
+            if (star.y > canvas.height) {
+              star.y = 0;
+              star.x = Math.random() * canvas.width;
+            }
+          });
+
+          if (st.over) return;
+
+          if (st.cooldown > 0) st.cooldown -= dt;
+          if (input.action && st.cooldown <= 0) this.action();
+
+          const speed = canvas.width * 0.65;
+          if (input.left) st.playerX -= speed * dt;
+          if (input.right) st.playerX += speed * dt;
+          st.playerX = Math.max(24, Math.min(canvas.width - 24, st.playerX));
+
+          st.bullets.forEach(function (b) {
+            b.x += (b.vx || 0) * dt;
+            b.y -= 440 * dt;
+          });
+          st.bullets = st.bullets.filter(function (b) { return b.y > -10; });
+
+          st.spawnTimer -= dt;
+          if (st.spawnTimer <= 0) {
+            st.enemies.push({
+              x: 26 + Math.random() * (canvas.width - 52),
+              y: -20,
+              r: 15,
+              vy: 95 + Math.min(180, st.score * 0.4)
+            });
+            st.spawnTimer = Math.max(0.32, 0.95 - st.score * 0.0015);
+          }
+
+          for (let i = st.enemies.length - 1; i >= 0; i--) {
+            const en = st.enemies[i];
+            en.y += en.vy * dt;
+
+            if (Math.hypot(en.x - st.playerX, en.y - (canvas.height - 32)) < en.r + 14 || en.y > canvas.height + 10) {
+              if (activePowerup === 'SHIELD') {
+                st.enemies.splice(i, 1);
+                activePowerup = null;
+                powerupTimer = 0;
+                playTone(540, 'triangle', 0.16, 0.1);
+                continue;
+              }
+              st.over = true;
+              playTone(130, 'sawtooth', 0.45, 0.12);
+            }
+
+            for (let j = st.bullets.length - 1; j >= 0; j--) {
+              const b = st.bullets[j];
+              if (Math.hypot(en.x - b.x, en.y - b.y) < en.r + 6) {
+                st.enemies.splice(i, 1);
+                st.bullets.splice(j, 1);
+                st.score += 10 * scoreMultiplier;
+                recordScore('starblaster', st.score);
+                playTone(300, 'triangle', 0.1, 0.09);
+                break;
+              }
+            }
+          }
+        },
+        draw: function () {
+          const st = this.state;
+          ctx.fillStyle = '#0b0e17';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = '#94a3b8';
+          st.stars.forEach(function (star) {
+            ctx.fillRect(star.x, star.y, star.s, star.s);
+          });
+
+          if (activePowerup === 'SHIELD') {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(st.playerX, canvas.height - 30, 24, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(st.playerX, canvas.height - 46);
+          ctx.lineTo(st.playerX - 16, canvas.height - 20);
+          ctx.lineTo(st.playerX + 16, canvas.height - 20);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#fde047';
+          st.bullets.forEach(function (b) {
+            ctx.fillRect(b.x - 2, b.y - 10, 4, 12);
+          });
+
+          st.enemies.forEach(function (en) {
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffe4e6';
+            ctx.fillRect(en.x - 6, en.y - 4, 4, 4);
+            ctx.fillRect(en.x + 2, en.y - 4, 4, 4);
+          });
+
+          if (st.over) {
+            drawGameOverBanner('SHIP DESTROYED', 'PRESS FIRE TO RELAUNCH');
+          }
+        }
+      };
+
+      registeredGames.brickbreaker = {
+        title: 'BRICK BUSTER',
+        state: null,
+        init: function () {
+          setMultiplier(1);
+          activePowerup = null;
+          powerupTimer = 0;
+          const cols = 7;
+          const rows = 4;
+          const pad = 8;
+          const brickW = (canvas.width - pad * (cols + 1)) / cols;
+          const bricks = [];
+          const palette = ['#f43f5e', '#f59e0b', '#10b981', '#38bdf8'];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              bricks.push({
+                x: pad + c * (brickW + pad),
+                y: 38 + r * 24,
+                w: brickW,
+                h: 16,
+                color: palette[r % palette.length],
+                alive: true
+              });
+            }
+          }
+          this.state = {
+            score: 0,
+            over: false,
+            won: false,
+            paddleX: canvas.width / 2,
+            paddleW: Math.max(74, canvas.width * 0.17),
+            ballX: canvas.width / 2,
+            ballY: canvas.height - 52,
+            vx: 190 * (Math.random() > 0.5 ? 1 : -1),
+            vy: -220,
+            bricks: bricks
+          };
+          recordScore('brickbreaker', 0);
+        },
+        action: function () {
+          if (this.state.over || this.state.won) {
+            this.init();
+            playTone(520, 'triangle', 0.14, 0.1);
+          }
+        },
+        update: function (dt) {
+          const st = this.state;
+          if (st.over || st.won) return;
+
+          const effectivePaddleW = activePowerup === 'WIDE' ? st.paddleW * 1.45 : st.paddleW;
+          const speed = canvas.width * 0.78;
+          if (input.left) st.paddleX -= speed * dt;
+          if (input.right) st.paddleX += speed * dt;
+          st.paddleX = Math.max(effectivePaddleW / 2 + 8, Math.min(canvas.width - effectivePaddleW / 2 - 8, st.paddleX));
+
+          st.ballX += st.vx * dt;
+          st.ballY += st.vy * dt;
+
+          if (st.ballX < 10 || st.ballX > canvas.width - 10) {
+            st.vx *= -1;
+            st.ballX = Math.max(10, Math.min(canvas.width - 10, st.ballX));
+            playTone(390, 'sine', 0.05, 0.06);
+          }
+          if (st.ballY < 10) {
+            st.vy *= -1;
+            st.ballY = 10;
+            playTone(390, 'sine', 0.05, 0.06);
+          }
+
+          const paddleTop = canvas.height - 30;
+          if (
+            st.vy > 0 &&
+            st.ballY + 8 >= paddleTop &&
+            st.ballY - 8 <= paddleTop + 12 &&
+            Math.abs(st.ballX - st.paddleX) <= effectivePaddleW / 2 + 6
+          ) {
+            const offset = (st.ballX - st.paddleX) / (effectivePaddleW / 2);
+            st.vx = offset * 280;
+            st.vy = -Math.abs(st.vy) * 1.02;
+            playTone(480, 'triangle', 0.07, 0.08);
+          }
+
+          let remaining = 0;
+          st.bricks.forEach(function (br) {
+            if (!br.alive) return;
+            remaining++;
+            if (
+              st.ballX + 7 > br.x &&
+              st.ballX - 7 < br.x + br.w &&
+              st.ballY + 7 > br.y &&
+              st.ballY - 7 < br.y + br.h
+            ) {
+              br.alive = false;
+              remaining--;
+              st.vy *= -1;
+              st.score += 15 * scoreMultiplier;
+              recordScore('brickbreaker', st.score);
+              playTone(640, 'square', 0.07, 0.07);
+            }
+          });
+
+          if (remaining === 0) {
+            st.won = true;
+            playTone(880, 'triangle', 0.35, 0.1);
+          }
+
+          if (st.ballY > canvas.height + 12) {
+            st.over = true;
+            playTone(140, 'sawtooth', 0.4, 0.11);
+          }
+        },
+        draw: function () {
+          const st = this.state;
+          ctx.fillStyle = '#111521';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          st.bricks.forEach(function (br) {
+            if (!br.alive) return;
+            ctx.fillStyle = br.color;
+            ctx.beginPath();
+            ctx.roundRect(br.x, br.y, br.w, br.h, 5);
+            ctx.fill();
+          });
+
+          const effectivePaddleW = activePowerup === 'WIDE' ? st.paddleW * 1.45 : st.paddleW;
+          ctx.fillStyle = activePowerup === 'WIDE' ? '#38bdf8' : '#f8fafc';
+          ctx.beginPath();
+          ctx.roundRect(st.paddleX - effectivePaddleW / 2, canvas.height - 30, effectivePaddleW, 12, 6);
+          ctx.fill();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(st.ballX, st.ballY, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (st.over) drawGameOverBanner('BALL LOST', 'PRESS FIRE TO RETRY');
+          if (st.won) drawGameOverBanner('STAGE CLEARED!', 'PRESS FIRE FOR NEXT SET');
+        }
+      };
+
+      registeredGames.neonsnake = {
+        title: 'NEON VIPER',
+        state: null,
+        init: function () {
+          setMultiplier(1);
+          activePowerup = null;
+          powerupTimer = 0;
+          const cols = 20;
+          const rows = 15;
+          this.state = {
+            cols: cols,
+            rows: rows,
+            snake: [{ x: 9, y: 7 }, { x: 8, y: 7 }, { x: 7, y: 7 }],
+            dir: { x: 1, y: 0 },
+            nextDir: { x: 1, y: 0 },
+            food: { x: 14, y: 7 },
+            timer: 0,
+            stepInterval: 0.13,
+            score: 0,
+            over: false
+          };
+          recordScore('neonsnake', 0);
+        },
+        action: function () {
+          if (this.state.over) {
+            this.init();
+            playTone(500, 'triangle', 0.14, 0.1);
+          }
+        },
+        update: function (dt) {
+          const st = this.state;
+          if (st.over) return;
+
+          if (input.up && st.dir.y !== 1) st.nextDir = { x: 0, y: -1 };
+          else if (input.down && st.dir.y !== -1) st.nextDir = { x: 0, y: 1 };
+          else if (input.left && st.dir.x !== 1) st.nextDir = { x: -1, y: 0 };
+          else if (input.right && st.dir.x !== -1) st.nextDir = { x: 1, y: 0 };
+
+          st.timer += dt;
+          if (st.timer < st.stepInterval) return;
+          st.timer = 0;
+          st.dir = st.nextDir;
+
+          const head = { x: st.snake[0].x + st.dir.x, y: st.snake[0].y + st.dir.y };
+          if (
+            head.x < 0 ||
+            head.x >= st.cols ||
+            head.y < 0 ||
+            head.y >= st.rows ||
+            st.snake.some(function (seg) { return seg.x === head.x && seg.y === head.y; })
+          ) {
+            st.over = true;
+            playTone(150, 'sawtooth', 0.38, 0.11);
+            return;
+          }
+
+          st.snake.unshift(head);
+          if (head.x === st.food.x && head.y === st.food.y) {
+            st.score += 10 * scoreMultiplier;
+            st.stepInterval = Math.max(0.065, st.stepInterval - 0.004);
+            recordScore('neonsnake', st.score);
+            playTone(680, 'square', 0.08, 0.08);
+            st.food = {
+              x: Math.floor(Math.random() * st.cols),
+              y: Math.floor(Math.random() * st.rows)
+            };
+          } else {
+            st.snake.pop();
+          }
+        },
+        draw: function () {
+          const st = this.state;
+          ctx.fillStyle = '#0c1317';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const cellW = canvas.width / st.cols;
+          const cellH = canvas.height / st.rows;
+
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.08)';
+          for (let x = 0; x <= st.cols; x++) {
+            ctx.beginPath();
+            ctx.moveTo(x * cellW, 0);
+            ctx.lineTo(x * cellW, canvas.height);
+            ctx.stroke();
+          }
+          for (let y = 0; y <= st.rows; y++) {
+            ctx.beginPath();
+            ctx.moveTo(0, y * cellH);
+            ctx.lineTo(canvas.width, y * cellH);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(
+            st.food.x * cellW + cellW / 2,
+            st.food.y * cellH + cellH / 2,
+            Math.min(cellW, cellH) * 0.36,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+
+          st.snake.forEach(function (seg, idx) {
+            ctx.fillStyle = idx === 0 ? '#34d399' : '#059669';
+            ctx.beginPath();
+            ctx.roundRect(seg.x * cellW + 2, seg.y * cellH + 2, cellW - 4, cellH - 4, 5);
+            ctx.fill();
+          });
+
+          if (st.over) drawGameOverBanner('VIPER CRASHED', 'PRESS FIRE TO RESTART');
+        }
+      };
+
+      function drawGameOverBanner(title, sub) {
+        ctx.fillStyle = 'rgba(11, 13, 19, 0.84)';
+        ctx.fillRect(0, canvas.height * 0.34, canvas.width, canvas.height * 0.32);
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 17px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, canvas.width / 2, canvas.height * 0.48);
+        ctx.fillStyle = '#e7e5e4';
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.fillText(sub, canvas.width / 2, canvas.height * 0.58);
+      }
+
+      function attachCardListener(card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('.game-card').forEach(function (c) { c.classList.remove('selected'); });
+          card.classList.add('selected');
+          selectedLobbyId = card.getAttribute('data-game');
+          launchGame(selectedLobbyId);
+        });
+      }
+
+      function launchGame(id) {
+        const game = registeredGames[id];
+        if (!game) return;
+        activeGameId = id;
+        selectedLobbyId = id;
+        hudGame.textContent = game.title;
+        lobbyOverlay.classList.add('hidden');
+        resizeCanvas();
+        game.init();
+        playTone(580, 'triangle', 0.12, 0.09);
+      }
+
+      function returnToLobby() {
+        activeGameId = null;
+        hudGame.textContent = 'LOBBY';
+        hudScore.textContent = '0000';
+        hudBest.textContent = String(highScores[selectedLobbyId] || 0).padStart(4, '0');
+        setMultiplier(1);
+        activePowerup = null;
+        powerupTimer = 0;
+        lobbyOverlay.classList.remove('hidden');
+        playTone(340, 'triangle', 0.1, 0.07);
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+
+        if (powerupTimer > 0) {
+          powerupTimer -= dt;
+          if (powerupTimer <= 0) {
+            activePowerup = null;
+            powerupTimer = 0;
+          }
+        }
+
+        if (activeGameId && registeredGames[activeGameId]) {
+          registeredGames[activeGameId].update(dt);
+          registeredGames[activeGameId].draw();
+
+          if (activePowerup) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+            ctx.font = '9px "Press Start 2P", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(activePowerup + ' ' + Math.ceil(powerupTimer) + 'S', 12, 22);
+          }
+        }
+
+        for (let i = 0; i < frameListeners.length; i++) {
+          try {
+            frameListeners[i]({
+              dt: dt,
+              activeGameId: activeGameId,
+              isPlaying: Boolean(activeGameId && registeredGames[activeGameId] && registeredGames[activeGameId].state && !registeredGames[activeGameId].state.over),
+              state: activeGameId && registeredGames[activeGameId] ? registeredGames[activeGameId].state : null
+            });
+          } catch (e) {}
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      document.querySelectorAll('.game-card').forEach(attachCardListener);
+
+      function bindHoldButton(el, prop) {
+        const down = function (e) {
+          e.preventDefault();
+          input[prop] = true;
+          el.classList.add('pressed');
+        };
+        const up = function (e) {
+          e.preventDefault();
+          input[prop] = false;
+          el.classList.remove('pressed');
+        };
+        el.addEventListener('mousedown', down);
+        el.addEventListener('mouseup', up);
+        el.addEventListener('mouseleave', up);
+        el.addEventListener('touchstart', down, { passive: false });
+        el.addEventListener('touchend', up, { passive: false });
+      }
+
+      bindHoldButton(document.getElementById('btnLeft'), 'left');
+      bindHoldButton(document.getElementById('btnRight'), 'right');
+      bindHoldButton(document.getElementById('btnUp'), 'up');
+      bindHoldButton(document.getElementById('btnDown'), 'down');
+
+      document.getElementById('btnAction').addEventListener('click', function () {
+        if (!activeGameId) {
+          launchGame(selectedLobbyId);
+        } else if (registeredGames[activeGameId]) {
+          registeredGames[activeGameId].action();
+        }
+      });
+
+      document.getElementById('btnLobby').addEventListener('click', returnToLobby);
+
+      window.addEventListener('keydown', function (e) {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
+        if (e.code === 'Space' || e.code === 'Enter') {
+          input.action = true;
+          if (!activeGameId) {
+            launchGame(selectedLobbyId);
+          } else if (registeredGames[activeGameId]) {
+            registeredGames[activeGameId].action();
+          }
+        }
+        if (e.code === 'Escape') returnToLobby();
+      });
+
+      window.addEventListener('keyup', function (e) {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
+        if (e.code === 'Space' || e.code === 'Enter') input.action = false;
+      });
+
+      window.ArcadeSystem = {
+        registerGame: function (id, definition, autoLaunch) {
+          registeredGames[id] = definition;
+          if (highScores[id] === undefined) {
+            highScores[id] = Number(localStorage.getItem('arcade_hi_' + id) || 0);
+          }
+          if (!document.querySelector('.game-card[data-game="' + id + '"]')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-card';
+            btn.setAttribute('data-game', id);
+            btn.innerHTML =
+              '<span class="card-icon">' + (definition.icon || '&#128190;') + '</span>' +
+              '<span class="card-name">' + (definition.title || id.toUpperCase()) + '</span>' +
+              '<span class="card-best" id="best-' + id + '">HI: ' + highScores[id] + '</span>';
+            gameCardsGrid.appendChild(btn);
+            attachCardListener(btn);
+          }
+          refreshBestLabels();
+          if (autoLaunch) {
+            launchGame(id);
+          }
+        },
+        launchGame: launchGame,
+        addScore: addScore,
+        setMultiplier: setMultiplier,
+        triggerPowerup: triggerPowerup,
+        onFrame: function (callback) {
+          if (typeof callback === 'function') {
+            frameListeners.push(callback);
+          }
+        },
+        recordScore: recordScore,
+        playTone: playTone,
+        getCanvas: function () { return canvas; },
+        getContext: function () { return ctx; },
+        getInput: function () { return input; },
+        getActiveGame: function () {
+          return activeGameId ? { id: activeGameId, game: registeredGames[activeGameId] } : null;
+        },
+        drawBanner: drawGameOverBanner
+      };
+
+      refreshBestLabels();
+      hudBest.textContent = String(highScores[selectedLobbyId] || 0).padStart(4, '0');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+
+  <script>
+    (async () => {
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          await fetch('/api/logger');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
